@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>The Volleyball Playbook | Simeon Moeai</title>
+    <link rel="stylesheet" href="css/scratch.css">
+    <script type="module" src="https://public.tableau.com/javascripts/api/tableau.embedding.3.latest.min.js"></script>
+</head>
+<body id="top">
+
+    <!-- Positioned Div 1: Sticky Top Navigation -->
+    <div class="top-nav">
+        <div class="nav-brand">COURT PLAYBOOK</div>
+        <div class="nav-links">
+            <a href="index.html">Professional Site</a>
+            <a href="app.html">Volleyball Web App</a>
+            <a href="#playbook">Positions</a>
+            <a href="#highlights">Middle Blocker Film</a>
+            <a href="#tableau">Live Stats</a>
+        </div>
+    </div>
+
+    <!-- Positioned Div 2: Hero Banner -->
+    <div class="hero-banner">
+        <div class="hero-tag">Volleyball &bull; From Scratch</div>
+        <h1>The Player's Playbook</h1>
+        <p class="hero-subtitle">
+            Breaking down the roles that control the net, anchor the defense, and turn split-second reads into unstoppable points.
+        </p>
+    </div>
+
+    <!-- Positioned Div 3: Main Content Container -->
+    <div class="main-container">
+
+        <!-- Non-Bootstrap Image Card -->
+        <div class="content-card image-card">
+            <img
+                src="https://commons.wikimedia.org/wiki/Special:FilePath/Volleyball_attack_and_triple_block-pjt.jpg"
+                alt="Volleyball hitter attacking into a triple block at the net"
+                class="hero-photo"
+            >
+            <p class="caption">
+                Nothing swings momentum faster than closing a wall at the net—a well-timed middle block shuts down the opponent's best attack.
+            </p>
+        </div>
+
+        <!-- Ordered List with Embedded Unordered Lists -->
+        <div class="content-card" id="playbook">
+            <h2>Top 3 Volleyball Positions Ranked</h2>
+            <p class="section-intro">
+                Every position on the court matters, but these three roles define the tempo and energy of a match:
+            </p>
+
+            <ol class="position-list">
+                <li>
+                    <strong>Middle Blocker (MB) — The Wall &amp; Quick-Attack Threat</strong>
+                    <ul>
+                        <li>Controls the center of the net by reading the opposing setter and closing double blocks pin-to-pin.</li>
+                        <li>Runs lightning-fast 1-balls and slides that force defenders to commit before the set even leaves the setter's hands.</li>
+                        <li>Creates instant momentum swings—one clean stuff block can take over an entire set.</li>
+                    </ul>
+                </li>
+                <li>
+                    <strong>Outside Hitter (OH) — The All-Around Closer</strong>
+                    <ul>
+                        <li>Handles high-pressure serve receive passes and immediately transitions into attacking on the left pin.</li>
+                        <li>Takes the out-of-system swings when a rally breaks down and the team needs a tough kill.</li>
+                        <li>Uses sharp cross-court shots, line wipes, and smart tips to tool the block.</li>
+                    </ul>
+                </li>
+                <li>
+                    <strong>Setter (S) — The Quarterback of the Court</strong>
+                    <ul>
+                        <li>Touches the second ball on almost every play and decides which matchup gives the offense the best look.</li>
+                        <li>Holds the opposing middle blocker with jump sets and deceptive footwork to open one-on-one lanes.</li>
+                        <li>Keeps the team's tempo calm and disciplined under heavy serving pressure.</li>
+                    </ul>
+                </li>
+            </ol>
+        </div>
+
+       
+        <!-- Embedded YouTube Video -->
+        <div class="content-card" id="highlights">
+            <h2>Most Powerful Volleyball Spikes</h2>
+            <p class="section-intro">
+                Watch 40 of the hardest-hitting spikes from the 2025 Men's World Championship:
+            </p>
+            <div class="video-frame">
+                <iframe
+                    src="https://www.youtube.com/embed/WDMbQp4M6aI"
+                    title="40 Most Powerful Spikes | Men's World Championship 2025"
+                    frameborder="0"
+                    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                    referrerpolicy="strict-origin-when-cross-origin"
+                    allowfullscreen>
+                </iframe>
+            </div>
+        </div>
+
+        <!-- Live Interactive Tableau Dashboard -->
+        <div class="content-card" id="tableau">
+            <h2>Interactive Volleyball Stats Dashboard</h2>
+            <p class="section-intro">
+                Hover, filter, and explore match performance metrics interactively using this live Tableau Public visualization:
+            </p>
+            <div class="tableau-box">
+                <tableau-viz
+                    id="tableauViz"
+                    src="https://public.tableau.com/views/VolleyballGameStats/GameStats"
+                    toolbar="bottom"
+                    hide-tabs>
+                </tableau-viz>
+            </div>
+        </div>
+
+        <!-- Web App Callout + Back to Top Anchor -->
+        <div class="app-callout">
+            <h2>Ready to Step on the Court?</h2>
+            <p>Check out the volleyball game I built in collaboration with AI.</p>
+            <a href="app.html" class="primary-btn">Play Game &rarr;</a>
+            <p class="back-to-top"><a href="#top">&uarr; Back to Top</a></p>
+        </div>
+
+    </div>
+
+    <!-- Footer Div -->
+    <div class="site-footer">
+        <a href="index.html">Professional Site</a> &bull;
+        <a href="app.html">Volleyball Web App</a> &bull;
+        <a href="#top">Top of Page</a> &bull;
+        &copy; 2026 Simeon Moeai
+    </div>
+
+</body>
+</html>

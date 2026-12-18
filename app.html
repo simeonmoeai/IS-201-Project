@@ -1,0 +1,1583 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cougar Court 3D | 3rd-Person Volleyball</title>
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: "Segoe UI", -apple-system, BlinkMacSystemFont, Arial, sans-serif;
+            background: linear-gradient(180deg, #091526 0%, #0f2747 100%);
+            color: #f8fafc;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .top-bar {
+            background-color: #002e5d;
+            border-bottom: 3px solid #0062b8;
+            padding: 12px 28px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+
+        .brand {
+            font-family: "Trebuchet MS", sans-serif;
+            font-weight: 800;
+            font-size: 18px;
+            letter-spacing: 0.8px;
+            color: #ffffff;
+        }
+
+        .brand span {
+            color: #60a5fa;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .nav-links a {
+            color: #e2e8f0;
+            text-decoration: none;
+            font-size: 14px;
+            font-weight: 600;
+            padding: 6px 12px;
+            border-radius: 6px;
+            background-color: rgba(255, 255, 255, 0.08);
+        }
+
+        .nav-links a:hover {
+            background-color: #0062b8;
+            color: #ffffff;
+        }
+
+        .game-shell {
+            max-width: 980px;
+            width: 100%;
+            margin: 18px auto;
+            padding: 0 18px 24px 18px;
+            flex: 1;
+        }
+
+        .hud-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 12px;
+            background-color: rgba(15, 23, 42, 0.78);
+            border: 1px solid rgba(148, 163, 184, 0.25);
+            border-radius: 12px;
+            padding: 12px 18px;
+            margin-bottom: 12px;
+        }
+
+        .scoreboard {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .team-score {
+            text-align: center;
+            min-width: 72px;
+        }
+
+        .team-label {
+            font-size: 11px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: #93c5fd;
+            font-weight: 700;
+        }
+
+        .team-label.opp {
+            color: #fda4af;
+        }
+
+        .score-num {
+            font-family: "Trebuchet MS", sans-serif;
+            font-size: 32px;
+            font-weight: 900;
+            line-height: 1.05;
+        }
+
+        .score-divider {
+            font-size: 22px;
+            font-weight: 800;
+            color: #64748b;
+        }
+
+        .stat-pills {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .pill {
+            background-color: rgba(255, 255, 255, 0.08);
+            border: 1px solid rgba(148, 163, 184, 0.2);
+            border-radius: 8px;
+            padding: 6px 11px;
+            font-size: 12px;
+            color: #e2e8f0;
+        }
+
+        .pill strong {
+            color: #60a5fa;
+        }
+
+        .controls-bar {
+            display: flex;
+            align-items: center;
+            gap: 7px;
+            flex-wrap: wrap;
+        }
+
+        .mode-btn,
+        .action-btn {
+            border: 1px solid rgba(148, 163, 184, 0.35);
+            background-color: #1e293b;
+            color: #e2e8f0;
+            font-size: 12px;
+            font-weight: 700;
+            padding: 7px 11px;
+            border-radius: 7px;
+            cursor: pointer;
+        }
+
+        .mode-btn:hover,
+        .action-btn:hover {
+            background-color: #334155;
+        }
+
+        .mode-btn.active {
+            background-color: #0062b8;
+            border-color: #60a5fa;
+            color: #ffffff;
+        }
+
+        .action-btn.primary {
+            background-color: #f59e0b;
+            border-color: #fbbf24;
+            color: #0f172a;
+        }
+
+        .action-btn.primary:hover {
+            background-color: #fbbf24;
+        }
+
+        .canvas-wrap {
+            position: relative;
+            border-radius: 14px;
+            overflow: hidden;
+            border: 3px solid #1e3a5f;
+            box-shadow: 0 18px 42px rgba(0, 0, 0, 0.5);
+            background-color: #0b192c;
+        }
+
+        canvas {
+            display: block;
+            width: 100%;
+            height: auto;
+        }
+
+        .overlay {
+            position: absolute;
+            inset: 0;
+            background: rgba(7, 16, 32, 0.84);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            padding: 28px;
+        }
+
+        .overlay.hidden {
+            display: none;
+        }
+
+        .overlay h1 {
+            font-family: "Trebuchet MS", sans-serif;
+            font-size: 36px;
+            margin: 0 0 10px 0;
+            color: #ffffff;
+        }
+
+        .overlay p {
+            max-width: 560px;
+            color: #cbd5e1;
+            margin: 0 0 18px 0;
+            font-size: 15px;
+            line-height: 1.55;
+        }
+
+        .how-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+            max-width: 660px;
+            width: 100%;
+            margin-bottom: 22px;
+        }
+
+        .how-card {
+            background: rgba(255, 255, 255, 0.07);
+            border: 1px solid rgba(148, 163, 184, 0.25);
+            border-radius: 9px;
+            padding: 10px 12px;
+            font-size: 13px;
+            color: #e2e8f0;
+        }
+
+        .how-card strong {
+            display: block;
+            color: #60a5fa;
+            margin-bottom: 4px;
+            font-size: 13px;
+        }
+
+        .start-btn {
+            background: linear-gradient(135deg, #0062b8 0%, #2563eb 100%);
+            color: #ffffff;
+            border: none;
+            font-size: 17px;
+            font-weight: 800;
+            padding: 13px 34px;
+            border-radius: 10px;
+            cursor: pointer;
+            box-shadow: 0 8px 22px rgba(37, 99, 235, 0.45);
+        }
+
+        .start-btn:hover {
+            filter: brightness(1.12);
+        }
+
+        .controls-guide {
+            margin-top: 12px;
+            background-color: rgba(15, 23, 42, 0.72);
+            border: 1px solid rgba(148, 163, 184, 0.2);
+            border-radius: 10px;
+            padding: 11px 16px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 10px;
+            font-size: 13px;
+            color: #cbd5e1;
+        }
+
+        .keycap {
+            display: inline-block;
+            background-color: #1e293b;
+            border: 1px solid #475569;
+            border-bottom-width: 2px;
+            border-radius: 5px;
+            padding: 2px 7px;
+            font-weight: 700;
+            color: #ffffff;
+            font-size: 12px;
+            margin: 0 2px;
+        }
+
+        .footer-note {
+            text-align: center;
+            padding: 12px;
+            font-size: 13px;
+            color: #94a3b8;
+        }
+
+        .footer-note a {
+            color: #93c5fd;
+            text-decoration: none;
+            font-weight: 600;
+        }
+
+        .footer-note a:hover {
+            text-decoration: underline;
+        }
+
+        @media (max-width: 680px) {
+            .how-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="top-bar">
+        <div class="brand">COUGAR COURT <span>3RD-PERSON VOLLEYBALL</span></div>
+        <div class="nav-links">
+            <a href="scratch.html">&larr; Volleyball Playbook</a>
+            <a href="index.html">Professional Site</a>
+        </div>
+    </div>
+
+    <div class="game-shell">
+        <div class="hud-row">
+            <div class="scoreboard">
+                <div class="team-score">
+                    <div class="team-label">YOU (#12)</div>
+                    <div class="score-num" id="playerScore">0</div>
+                </div>
+                <div class="score-divider">:</div>
+                <div class="team-score">
+                    <div class="team-label opp">RIVAL</div>
+                    <div class="score-num" id="oppScore">0</div>
+                </div>
+            </div>
+
+            <div class="stat-pills">
+                <div class="pill">Rally: <strong id="rallyCount">0</strong></div>
+                <div class="pill">Kills: <strong id="killCount">0</strong></div>
+                <div class="pill">Blocks: <strong id="blockCount">0</strong></div>
+                <div class="pill">Aces: <strong id="aceCount">0</strong></div>
+            </div>
+
+            <div class="controls-bar">
+                <button class="mode-btn" data-mode="easy">Intramural</button>
+                <button class="mode-btn active" data-mode="medium">BYU Varsity</button>
+                <button class="mode-btn" data-mode="hard">Olympic Pro</button>
+                <button class="action-btn" id="soundBtn">Sound: ON</button>
+                <button class="action-btn primary" id="resetBtn">New Match</button>
+            </div>
+        </div>
+
+        <div class="canvas-wrap">
+            <canvas id="court" width="920" height="540"></canvas>
+            <div class="overlay" id="overlay">
+                <h1 id="overlayTitle">3rd-Person Volleyball Showdown</h1>
+                <p id="overlayText">
+                    Play behind the court facing your rival across a regulation 2.43m net. First to <strong>7 points</strong> (win by 2) takes the set!
+                </p>
+                <div class="how-grid">
+                    <div class="how-card">
+                        <strong>1. Receive &amp; Dig</strong>
+                        Use Arrow Keys to move into the glowing landing ring on your side of the court to pass to your setter.
+                    </div>
+                    <div class="how-card">
+                        <strong>2. Jump &amp; Spike</strong>
+                        Your teammate auto-sets you! Press <b>Space</b> to jump, aim with <b>&larr;/&rarr;</b>, and press <b>Space</b> again to spike past the blocker.
+                    </div>
+                    <div class="how-card">
+                        <strong>3. Time the Block</strong>
+                        Slide along the net (<b>&larr;/&rarr;</b>) to line up with the opponent hitter and press <b>Space</b> as they swing to roof-block!
+                    </div>
+                </div>
+                <button class="start-btn" id="startBtn">Step on the Court</button>
+            </div>
+        </div>
+
+        <div class="controls-guide">
+            <div>
+                Move / Aim: <span class="keycap">&larr;</span> <span class="keycap">&rarr;</span> <span class="keycap">&uarr;</span> <span class="keycap">&darr;</span> (or <span class="keycap">WASD</span>)
+                &nbsp;&bull;&nbsp;
+                Serve / Jump / Spike / Block: <span class="keycap">Space</span>
+            </div>
+            <div>Tip: Hold &larr; or &rarr; when jumping to aim your spike around the red blocker!</div>
+        </div>
+    </div>
+
+    <div class="footer-note">
+        Built in collaboration with AI for IS 201 &bull; <a href="scratch.html">Volleyball Playbook</a> &bull; <a href="index.html">Home</a>
+    </div>
+
+    <script>
+        const canvas = document.getElementById("court");
+        const ctx = canvas.getContext("2d");
+
+        const playerScoreEl = document.getElementById("playerScore");
+        const oppScoreEl = document.getElementById("oppScore");
+        const rallyCountEl = document.getElementById("rallyCount");
+        const killCountEl = document.getElementById("killCount");
+        const blockCountEl = document.getElementById("blockCount");
+        const aceCountEl = document.getElementById("aceCount");
+        const overlay = document.getElementById("overlay");
+        const overlayTitle = document.getElementById("overlayTitle");
+        const overlayText = document.getElementById("overlayText");
+        const startBtn = document.getElementById("startBtn");
+        const resetBtn = document.getElementById("resetBtn");
+        const soundBtn = document.getElementById("soundBtn");
+        const modeBtns = document.querySelectorAll(".mode-btn");
+
+        const W = canvas.width;
+        const H = canvas.height;
+        const WIN_SCORE = 7;
+
+        // Real-world regulation court units (meters):
+        // x: -4.5 (left) to +4.5 (right) [9m wide]
+        // y: 0 (floor) upward; net top = 2.43m; player height = 1.90m; jump = ~0.86m
+        // z: 0 (your baseline) -> 6 (your 3m line) -> 9 (net) -> 12 (opp 3m line) -> 18 (opp baseline)
+        const HALF_W = 4.5;
+        const NET_Z = 9.0;
+        const COURT_LEN = 18.0;
+        const NET_TOP = 2.43;
+        const NET_BOTTOM = 1.43;
+
+        const DIFFICULTIES = {
+            easy:   { receiveTime: 1.55, spikeDigChance: 0.22, oppBlockSpeed: 4.5, oppBlockJumpAcc: 0.45, oppSetTime: 1.30 },
+            medium: { receiveTime: 1.28, spikeDigChance: 0.40, oppBlockSpeed: 6.0, oppBlockJumpAcc: 0.68, oppSetTime: 1.12 },
+            hard:   { receiveTime: 1.06, spikeDigChance: 0.60, oppBlockSpeed: 7.8, oppBlockJumpAcc: 0.86, oppSetTime: 0.96 }
+        };
+
+        let difficulty = "medium";
+        let soundEnabled = true;
+        let audioCtx = null;
+
+        // Elevated 3rd-person broadcast camera showing full near & far court
+        function project(x, y, z) {
+            const camY = 6.2;
+            const camZ = -8.8;
+            const horizonY = 102;
+            const focal = 560;
+            const depth = Math.max(1.5, z - camZ);
+            return {
+                x: W * 0.5 + (x * focal) / depth,
+                y: horizonY + ((camY - y) * focal) / depth,
+                ppm: focal / depth
+            };
+        }
+
+        let phase = "MENU";
+        let server = "player";
+        let playerScore = 0;
+        let oppScore = 0;
+        let rally = 0;
+        let kills = 0;
+        let blocks = 0;
+        let aces = 0;
+
+        let phaseTimer = 0;
+        let phaseDuration = 1;
+        let shakeTime = 0;
+        let bannerText = "";
+        let bannerSub = "";
+        let bannerColor = "#ffffff";
+        let spacePressedThisFrame = false;
+
+        let serveMeter = 0;
+        let serveDir = 1;
+        let serveQuality = "GOOD";
+
+        let passQuality = "GOOD";
+        let attackAim = 0;
+        let attackLaneX = 0;
+        let playerDidJumpForBlock = false;
+        let oppAttackLaneX = 0;
+        let oppBlockerWillJump = false;
+
+        const keys = {};
+        const particles = [];
+
+        // Athletes in real meters
+        const player = { x: 0, y: 0, z: 3.0, vy: 0, pose: "idle", number: "12" };
+        const teammate = { x: 1.8, y: 0, z: 7.4, pose: "idle", number: "4" };
+        const oppHitter = { x: 0, y: 0, z: 13.5, vy: 0, pose: "idle", number: "9" };
+        const oppSetter = { x: -1.6, y: 0, z: 10.6, pose: "idle", number: "7" };
+
+        const ball = {
+            x: 0, y: 1.2, z: 3.0,
+            startX: 0, startY: 1.2, startZ: 3.0,
+            endX: 0, endY: 1.2, endZ: 3.0,
+            peakY: 3.5,
+            isSpiked: false,
+            rot: 0
+        };
+
+        function playTone(freq, dur, type = "sine", vol = 0.12) {
+            if (!soundEnabled) return;
+            try {
+                if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.type = type;
+                osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+                gain.gain.setValueAtTime(vol, audioCtx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + dur);
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+                osc.start();
+                osc.stop(audioCtx.currentTime + dur);
+            } catch (e) {}
+        }
+
+        function spawnSparks(x, y, z, color, count = 16) {
+            const p = project(x, y, z);
+            for (let i = 0; i < count; i++) {
+                const a = Math.random() * Math.PI * 2;
+                const sp = 60 + Math.random() * 200;
+                particles.push({
+                    x: p.x, y: p.y,
+                    vx: Math.cos(a) * sp,
+                    vy: Math.sin(a) * sp - 40,
+                    life: 0.4 + Math.random() * 0.25,
+                    maxLife: 0.65,
+                    size: 3 + Math.random() * 4,
+                    color
+                });
+            }
+        }
+
+        function updateHUD() {
+            playerScoreEl.textContent = playerScore;
+            oppScoreEl.textContent = oppScore;
+            rallyCountEl.textContent = rally;
+            killCountEl.textContent = kills;
+            blockCountEl.textContent = blocks;
+            aceCountEl.textContent = aces;
+        }
+
+        function launchArc(sx, sy, sz, ex, ey, ez, peakY, duration, spiked = false) {
+            ball.startX = sx; ball.startY = sy; ball.startZ = sz;
+            ball.endX = ex; ball.endY = ey; ball.endZ = ez;
+            ball.peakY = peakY;
+            ball.isSpiked = spiked;
+            phaseTimer = 0;
+            phaseDuration = duration;
+        }
+
+        function sampleArc(t) {
+            const clamped = Math.max(0, Math.min(1, t));
+            ball.x = ball.startX + (ball.endX - ball.startX) * clamped;
+            ball.z = ball.startZ + (ball.endZ - ball.startZ) * clamped;
+            const base = ball.startY + (ball.endY - ball.startY) * clamped;
+            const arcLift = (ball.peakY - (ball.startY + ball.endY) * 0.5) * 4 * clamped * (1 - clamped);
+            ball.y = Math.max(0.20, base + arcLift);
+            ball.rot += 0.16;
+        }
+
+        function setBanner(title, sub = "", color = "#ffffff") {
+            bannerText = title;
+            bannerSub = sub;
+            bannerColor = color;
+        }
+
+        function setupPoint(whoServes) {
+            server = whoServes;
+            rally = 0;
+            player.y = 0; player.vy = 0; player.pose = "idle";
+            oppHitter.y = 0; oppHitter.vy = 0; oppHitter.pose = "idle";
+            teammate.x = 1.9; teammate.z = 7.4; teammate.pose = "idle";
+            oppSetter.x = -1.5; oppSetter.z = 10.6; oppSetter.pose = "idle";
+
+            if (server === "player") {
+                phase = "PLAYER_SERVE";
+                player.x = 0;
+                player.z = 0.6;
+                oppHitter.x = 0;
+                oppHitter.z = 14.5;
+                ball.x = player.x + 0.45;
+                ball.y = 1.25;
+                ball.z = player.z + 0.25;
+                ball.isSpiked = false;
+                serveMeter = 0;
+                serveDir = 1;
+                setBanner("YOUR SERVE", "Aim with ← / → and press SPACE in the green or gold zone!", "#93c5fd");
+            } else {
+                phase = "BALL_TO_PLAYER_RECEIVE";
+                player.x = 0;
+                player.z = 3.2;
+                oppHitter.x = (Math.random() - 0.5) * 4.0;
+                oppHitter.z = 17.5;
+                const targetX = (Math.random() - 0.5) * 6.4;
+                const targetZ = 1.8 + Math.random() * 3.6;
+                const dur = DIFFICULTIES[difficulty].receiveTime;
+                launchArc(oppHitter.x, 2.5, 17.2, targetX, 0.95, targetZ, 4.4, dur, false);
+                playTone(300, 0.09, "triangle", 0.11);
+                setBanner("OPPONENT SERVE — RECEIVE!", "Move into the glowing ring on your court!", "#fbbf24");
+            }
+            updateHUD();
+        }
+
+        function awardPoint(winner, reasonTitle, reasonSub) {
+            if (winner === "player") {
+                playerScore++;
+                setBanner(reasonTitle, reasonSub, "#4ade80");
+                playTone(520, 0.12, "triangle", 0.14);
+                setTimeout(() => playTone(740, 0.18, "triangle", 0.14), 100);
+            } else {
+                oppScore++;
+                setBanner(reasonTitle, reasonSub, "#fb7185");
+                playTone(230, 0.22, "sawtooth", 0.10);
+            }
+            updateHUD();
+
+            const lead = Math.abs(playerScore - oppScore);
+            if ((playerScore >= WIN_SCORE || oppScore >= WIN_SCORE) && lead >= 2) {
+                phase = "GAMEOVER";
+                const won = playerScore > oppScore;
+                overlayTitle.textContent = won ? "Set Victory!" : "Rival Takes the Set";
+                overlayText.innerHTML = won
+                    ? `Final Score: <strong>${playerScore} - ${oppScore}</strong> &bull; Kills: <strong>${kills}</strong> &bull; Roof Blocks: <strong>${blocks}</strong> &bull; Aces: <strong>${aces}</strong>`
+                    : `Final Score: <strong>${playerScore} - ${oppScore}</strong> &bull; Kills: <strong>${kills}</strong> &bull; Roof Blocks: <strong>${blocks}</strong>. Ready for a rematch?`;
+                startBtn.textContent = "Play Another Set";
+                overlay.classList.remove("hidden");
+                return;
+            }
+
+            phase = "POINT_PAUSE";
+            phaseTimer = 0;
+            phaseDuration = 1.45;
+            server = winner;
+        }
+
+        function startNewMatch() {
+            playerScore = 0;
+            oppScore = 0;
+            rally = 0;
+            kills = 0;
+            blocks = 0;
+            aces = 0;
+            overlay.classList.add("hidden");
+            setupPoint("player");
+        }
+
+        function startOppOffense(fromX, fromY, fromZ) {
+            phase = "OPP_PASS";
+            oppSetter.x = -1.2 + (Math.random() - 0.5) * 1.4;
+            oppSetter.z = 10.4;
+            const lanes = [-2.7, 0.0, 2.7];
+            oppAttackLaneX = lanes[Math.floor(Math.random() * lanes.length)];
+            launchArc(fromX, fromY, fromZ, oppSetter.x, 2.15, oppSetter.z, 4.0, 0.55, false);
+            setBanner("GET TO THE NET!", "Slide ← / → to read the opponent's set and block!", "#93c5fd");
+        }
+
+        function startPlayerAutoSet() {
+            phase = "PASS_TO_SETTER";
+            teammate.x = 1.2 + (Math.random() - 0.5) * 1.2;
+            teammate.z = 7.7;
+            // Set you cleanly on left or middle pin
+            attackLaneX = Math.max(-2.8, Math.min(1.8, player.x * 0.55 - 0.6));
+            launchArc(ball.x, 1.05, ball.z, teammate.x, 2.15, teammate.z, 4.1, 0.56, false);
+            player.pose = "pass";
+            setBanner(
+                passQuality === "PERFECT" ? "PERFECT RECEIVE!" : "GOOD DIG!",
+                "Teammate (#4) is setting you up...",
+                "#4ade80"
+            );
+        }
+
+        function update(dt) {
+            if (shakeTime > 0) shakeTime = Math.max(0, shakeTime - dt);
+
+            for (let i = particles.length - 1; i >= 0; i--) {
+                const p = particles[i];
+                p.x += p.vx * dt;
+                p.y += p.vy * dt;
+                p.vy += 400 * dt;
+                p.life -= dt;
+                if (p.life <= 0) particles.splice(i, 1);
+            }
+
+            if (phase === "MENU" || phase === "GAMEOVER") {
+                spacePressedThisFrame = false;
+                return;
+            }
+
+            const moveX = ((keys["ArrowRight"] || keys["KeyD"]) ? 1 : 0) - ((keys["ArrowLeft"] || keys["KeyA"]) ? 1 : 0);
+            const moveZ = ((keys["ArrowUp"] || keys["KeyW"]) ? 1 : 0) - ((keys["ArrowDown"] || keys["KeyS"]) ? 1 : 0);
+            const cfg = DIFFICULTIES[difficulty];
+
+            // --- PHASE 1: PLAYER SERVE ---
+            if (phase === "PLAYER_SERVE") {
+                player.x = Math.max(-3.6, Math.min(3.6, player.x + moveX * 6.0 * dt));
+                ball.x = player.x + 0.42;
+                ball.y = 1.28 + Math.sin(performance.now() * 0.008) * 0.07;
+                ball.z = player.z + 0.25;
+
+                serveMeter += serveDir * dt * 1.45;
+                if (serveMeter >= 1) { serveMeter = 1; serveDir = -1; }
+                if (serveMeter <= 0) { serveMeter = 0; serveDir = 1; }
+
+                if (spacePressedThisFrame) {
+                    const distFromCenter = Math.abs(serveMeter - 0.5);
+                    const targetX = Math.max(-3.7, Math.min(3.7, player.x * 0.85 + (Math.random() - 0.5) * 1.2));
+                    const targetZ = 13.8 + Math.random() * 2.8;
+
+                    if (distFromCenter < 0.09) {
+                        serveQuality = "GOLD";
+                        shakeTime = 0.12;
+                        spawnSparks(ball.x, ball.y, ball.z, "#fbbf24", 16);
+                        playTone(210, 0.11, "square", 0.14);
+                    } else if (distFromCenter < 0.26) {
+                        serveQuality = "GOOD";
+                        spawnSparks(ball.x, ball.y, ball.z, "#60a5fa", 10);
+                        playTone(360, 0.09, "triangle", 0.12);
+                    } else {
+                        serveQuality = "WEAK";
+                        playTone(280, 0.09, "sine", 0.10);
+                    }
+
+                    rally = 1;
+                    updateHUD();
+                    phase = "SERVE_FLIGHT";
+                    player.pose = "spike";
+                    launchArc(ball.x, 2.35, player.z + 0.4, targetX, 0.95, targetZ, serveQuality === "GOLD" ? 3.45 : 4.25, serveQuality === "GOLD" ? 0.68 : 0.90, serveQuality === "GOLD");
+                    setBanner(serveQuality === "GOLD" ? "POWER JUMP SERVE!" : "SERVE IN!", "Move up to the net to block...", "#93c5fd");
+                }
+            }
+
+            // --- PHASE 2: SERVE FLIGHT ---
+            else if (phase === "SERVE_FLIGHT") {
+                phaseTimer += dt;
+                const t = phaseTimer / phaseDuration;
+                sampleArc(t);
+
+                // Player jogs up to the net for defense
+                player.z += (8.15 - player.z) * Math.min(1, dt * 3.0);
+                player.x += (0 - player.x) * Math.min(1, dt * 2.0);
+                oppHitter.x += (ball.endX - oppHitter.x) * Math.min(1, dt * 3.0);
+                oppHitter.z += (ball.endZ - oppHitter.z) * Math.min(1, dt * 3.0);
+
+                if (t >= 1) {
+                    const aceChance = serveQuality === "GOLD" ? (difficulty === "easy" ? 0.45 : difficulty === "medium" ? 0.28 : 0.14) : 0;
+                    if (Math.random() < aceChance) {
+                        aces++;
+                        spawnSparks(ball.x, 0.25, ball.z, "#fbbf24", 24);
+                        awardPoint("player", "SERVICE ACE!!", "Unreturnable jump serve right on the line!");
+                    } else {
+                        playTone(330, 0.07, "sine", 0.09);
+                        startOppOffense(ball.x, 1.0, ball.z);
+                    }
+                }
+            }
+
+            // --- PHASE 3: OPPONENT PASS TO SETTER ---
+            else if (phase === "OPP_PASS") {
+                phaseTimer += dt;
+                const t = phaseTimer / phaseDuration;
+                sampleArc(t);
+
+                player.z += (8.25 - player.z) * Math.min(1, dt * 6);
+                player.x = Math.max(-3.8, Math.min(3.8, player.x + moveX * 7.5 * dt));
+                player.pose = "ready";
+
+                oppHitter.x += (oppAttackLaneX - oppHitter.x) * Math.min(1, dt * 4.5);
+                oppHitter.z += (12.4 - oppHitter.z) * Math.min(1, dt * 4.5);
+
+                if (t >= 1) {
+                    phase = "OPP_SET_BLOCK";
+                    playerDidJumpForBlock = false;
+                    player.y = 0;
+                    player.vy = 0;
+                    oppHitter.y = 0;
+                    const setDur = cfg.oppSetTime;
+                    launchArc(oppSetter.x, 2.25, oppSetter.z, oppAttackLaneX, 3.05, 9.85, 4.65, setDur, false);
+                    playTone(400, 0.07, "sine", 0.09);
+                    const laneName = oppAttackLaneX < -1 ? "LEFT" : oppAttackLaneX > 1 ? "RIGHT" : "MIDDLE";
+                    setBanner(`BLOCK THE ${laneName}!`, "Line up with ← / → and press SPACE right as they swing!", "#fbbf24");
+                }
+            }
+
+            // --- PHASE 4: OPPONENT SET & PLAYER TIMES THE BLOCK ---
+            else if (phase === "OPP_SET_BLOCK") {
+                phaseTimer += dt;
+                const t = phaseTimer / phaseDuration;
+                sampleArc(t);
+
+                if (player.y <= 0.02) {
+                    player.x = Math.max(-3.8, Math.min(3.8, player.x + moveX * 8.4 * dt));
+                }
+                player.z = 8.3;
+
+                // Realistic ~0.86m vertical jump when pressing SPACE
+                if (spacePressedThisFrame && player.y <= 0.02 && !playerDidJumpForBlock) {
+                    playerDidJumpForBlock = true;
+                    player.vy = 5.0;
+                    player.pose = "block";
+                    playTone(270, 0.07, "sine", 0.08);
+                }
+
+                if (player.y > 0 || player.vy > 0) {
+                    player.y += player.vy * dt;
+                    player.vy -= 14.5 * dt;
+                    if (player.y <= 0) {
+                        player.y = 0;
+                        player.vy = 0;
+                        player.pose = "ready";
+                    }
+                }
+
+                // Opponent approaches and takes a realistic ~0.82m jump at the net
+                oppHitter.x += (oppAttackLaneX - oppHitter.x) * Math.min(1, dt * 6);
+                oppHitter.z += (9.95 - oppHitter.z) * Math.min(1, dt * 5);
+                if (t > 0.66) {
+                    const jt = (t - 0.66) / 0.34;
+                    oppHitter.y = Math.sin(jt * Math.PI * 0.65) * 0.82;
+                    oppHitter.pose = "spike";
+                }
+
+                if (t >= 1) {
+                    const alignDist = Math.abs(player.x - oppAttackLaneX);
+                    const inAir = player.y > 0.32;
+
+                    if (inAir && alignDist < 1.15 && player.y > 0.50) {
+                        // MONSTER ROOF BLOCK!
+                        blocks++;
+                        rally++;
+                        shakeTime = 0.20;
+                        spawnSparks(oppAttackLaneX, 2.95, NET_Z, "#fbbf24", 24);
+                        playTone(170, 0.14, "square", 0.16);
+                        phase = "BLOCK_REBOUND";
+                        launchArc(oppAttackLaneX, 2.95, 9.2, oppAttackLaneX + (Math.random() - 0.5) * 1.4, 0.20, 12.2, 3.05, 0.44, true);
+                        ball.reboundWinner = "player";
+                        setBanner("MONSTER ROOF BLOCK!!", "Stuffed straight down on their side!", "#4ade80");
+                        updateHUD();
+                    } else if (inAir && alignDist < 1.90) {
+                        // SOFT TOUCH — slows spike into a high diggable ball on your side
+                        rally++;
+                        spawnSparks(player.x, 2.90, 8.7, "#60a5fa", 12);
+                        playTone(340, 0.08, "triangle", 0.11);
+                        phase = "BALL_TO_PLAYER_RECEIVE";
+                        player.y = 0; player.vy = 0; player.pose = "idle";
+                        const digX = Math.max(-3.3, Math.min(3.3, player.x + (Math.random() - 0.5) * 3.0));
+                        const digZ = 2.0 + Math.random() * 2.8;
+                        launchArc(ball.x, 2.95, 8.8, digX, 0.90, digZ, 4.8, cfg.receiveTime * 1.15, false);
+                        setBanner("SOFT BLOCK TOUCH!", "Drop back with Arrow Keys into the glowing ring!", "#60a5fa");
+                        updateHUD();
+                    } else {
+                        // MISSED BLOCK — Opponent rips a fast spike to your backcourt!
+                        rally++;
+                        playTone(210, 0.11, "sawtooth", 0.12);
+                        phase = "BALL_TO_PLAYER_RECEIVE";
+                        player.y = 0; player.vy = 0; player.pose = "idle";
+                        const digX = player.x > 0
+                            ? -1.0 - Math.random() * 2.5
+                            : 1.0 + Math.random() * 2.5;
+                        const digZ = 1.6 + Math.random() * 3.2;
+                        launchArc(oppAttackLaneX, 3.05, 9.6, digX, 0.85, digZ, 3.25, cfg.receiveTime * 0.86, true);
+                        setBanner("SPIKE PAST THE BLOCK — DIG IT!", "Sprint into the glowing ring with Arrow Keys!", "#fb7185");
+                        updateHUD();
+                    }
+                }
+            }
+
+            // --- PHASE 5: RECEIVE / DIG ON YOUR VISIBLE COURT ---
+            else if (phase === "BALL_TO_PLAYER_RECEIVE") {
+                phaseTimer += dt;
+                const t = phaseTimer / phaseDuration;
+                sampleArc(t);
+
+                const moveSpeed = 7.8;
+                player.x = Math.max(-4.1, Math.min(4.1, player.x + moveX * moveSpeed * dt));
+                player.z = Math.max(0.7, Math.min(7.9, player.z + moveZ * moveSpeed * 0.85 * dt));
+                player.pose = "pass";
+
+                oppHitter.y = Math.max(0, oppHitter.y - 3.5 * dt);
+                oppHitter.x += (0 - oppHitter.x) * Math.min(1, dt * 2.5);
+                oppHitter.z += (10.5 - oppHitter.z) * Math.min(1, dt * 2.5);
+
+                if (t >= 1) {
+                    const dist = Math.hypot(player.x - ball.endX, (player.z - ball.endZ) * 0.9);
+                    if (dist <= 1.60) {
+                        passQuality = dist <= 0.82 ? "PERFECT" : "GOOD";
+                        rally++;
+                        spawnSparks(ball.x, 1.0, ball.z, passQuality === "PERFECT" ? "#4ade80" : "#60a5fa", 14);
+                        playTone(420, 0.08, "sine", 0.11);
+                        updateHUD();
+                        startPlayerAutoSet();
+                    } else {
+                        spawnSparks(ball.endX, 0.25, ball.endZ, "#fb7185", 20);
+                        awardPoint("opp", "OPPONENT SCORES!", "Sprint into the glowing ring on your court to dig it!");
+                    }
+                }
+            }
+
+            // --- PHASE 6: PASS TO TEAMMATE SETTER ---
+            else if (phase === "PASS_TO_SETTER") {
+                phaseTimer += dt;
+                const t = phaseTimer / phaseDuration;
+                sampleArc(t);
+
+                player.x += (attackLaneX - player.x) * Math.min(1, dt * 4.5);
+                player.z += (5.4 - player.z) * Math.min(1, dt * 4.5);
+                teammate.pose = "set";
+
+                if (t >= 1) {
+                    phase = "SET_TO_PLAYER";
+                    attackAim = 0;
+                    oppBlockerWillJump = Math.random() < cfg.oppBlockJumpAcc;
+                    launchArc(teammate.x, 2.25, teammate.z, attackLaneX, 3.05, 8.1, 4.75, 1.12, false);
+                    playTone(460, 0.08, "sine", 0.10);
+                    setBanner("APPROACH! PRESS SPACE TO JUMP!", "Wait for the ring to turn green, then hit SPACE!", "#fbbf24");
+                }
+            }
+
+            // --- PHASE 7: TEAMMATE AUTO-SET -> TIME YOUR JUMP ---
+            else if (phase === "SET_TO_PLAYER") {
+                phaseTimer += dt;
+                const t = phaseTimer / phaseDuration;
+                sampleArc(t);
+
+                player.x += (attackLaneX - player.x) * Math.min(1, dt * 6);
+                player.z += (7.85 - player.z) * Math.min(1, dt * 3.8);
+                if (moveX !== 0) attackAim = Math.max(-1, Math.min(1, attackAim + moveX * 2.8 * dt));
+
+                const targetBlockerX = attackLaneX + attackAim * 1.1;
+                const bDiff = targetBlockerX - oppHitter.x;
+                oppHitter.x += Math.sign(bDiff) * Math.min(Math.abs(bDiff), cfg.oppBlockSpeed * 0.72 * dt);
+                oppHitter.z += (9.75 - oppHitter.z) * Math.min(1, dt * 5);
+
+                if (spacePressedThisFrame && t >= 0.35) {
+                    phase = "PLAYER_JUMP_SPIKE";
+                    phaseTimer = 0;
+                    phaseDuration = 0.64;
+                    player.pose = "spike";
+                    playTone(300, 0.07, "sine", 0.09);
+                    setBanner("NOW — PRESS SPACE TO SPIKE!", "Hold ← or → to aim around the red blocker!", "#4ade80");
+                } else if (t >= 1) {
+                    playTone(300, 0.09, "sine", 0.09);
+                    phase = "PLAYER_SPIKE_FLIGHT";
+                    const freeX = (Math.random() - 0.5) * 4.2;
+                    ball.spikeQuality = "FREEBALL";
+                    launchArc(attackLaneX, 2.2, 8.1, freeX, 1.0, 14.0, 4.4, 0.90, false);
+                    setBanner("LATE JUMP — FREE BALL OVER!", "Get ready to block!", "#93c5fd");
+                }
+            }
+
+            // --- PHASE 8: AIRBORNE -> TIME YOUR ATTACK SWING ---
+            else if (phase === "PLAYER_JUMP_SPIKE") {
+                phaseTimer += dt;
+                const t = phaseTimer / phaseDuration;
+                // Realistic ~0.88m vertical jump arc
+                player.y = Math.sin(Math.min(1, t) * Math.PI) * 0.88;
+
+                ball.x = attackLaneX;
+                ball.z = 8.15;
+                ball.y = 3.18 - t * 0.45;
+
+                if (moveX !== 0) attackAim = Math.max(-1, Math.min(1, attackAim + moveX * 3.4 * dt));
+
+                if (oppBlockerWillJump && t > 0.14) {
+                    oppHitter.y = Math.sin(Math.min(1, (t - 0.14) / 0.76) * Math.PI) * 0.82;
+                    oppHitter.pose = "block";
+                }
+
+                if (spacePressedThisFrame) {
+                    const swingDiff = Math.abs(t - 0.46);
+                    const perfectWindow = passQuality === "PERFECT" ? 0.16 : 0.12;
+                    let quality = "LATE";
+                    if (swingDiff <= perfectWindow) quality = "PERFECT";
+                    else if (swingDiff <= 0.28) quality = "GOOD";
+
+                    const aimSpotX = Math.max(-3.8, Math.min(3.8, attackLaneX + attackAim * 3.6));
+                    const crossNetX = attackLaneX * 0.55 + aimSpotX * 0.45;
+                    const blockerDist = Math.abs(oppHitter.x - crossNetX);
+                    const blockerIsUp = oppHitter.y > 0.40;
+
+                    const gotBlocked = blockerIsUp && blockerDist < 1.15 && !(quality === "PERFECT" && Math.random() < 0.55);
+
+                    if (gotBlocked) {
+                        shakeTime = 0.18;
+                        spawnSparks(oppHitter.x, 2.95, NET_Z, "#fb7185", 22);
+                        playTone(165, 0.15, "square", 0.15);
+                        phase = "BLOCK_REBOUND";
+                        launchArc(oppHitter.x, 2.95, 8.8, attackLaneX, 0.20, 6.2, 3.05, 0.44, true);
+                        ball.reboundWinner = "opp";
+                        setBanner("BLOCKED BY RIVAL!", "Aim ← or → away from the blocker next time!", "#fb7185");
+                    } else {
+                        shakeTime = quality === "PERFECT" ? 0.16 : 0.08;
+                        spawnSparks(ball.x, ball.y, ball.z, quality === "PERFECT" ? "#fbbf24" : "#60a5fa", 20);
+                        playTone(quality === "PERFECT" ? 190 : 280, 0.12, "square", 0.15);
+
+                        phase = "PLAYER_SPIKE_FLIGHT";
+                        ball.spikeQuality = quality;
+                        const landZ = quality === "PERFECT" ? (12.8 + Math.random() * 3.0) : (14.2 + Math.random() * 2.5);
+                        const dur = quality === "PERFECT" ? 0.48 : 0.66;
+                        launchArc(ball.x, ball.y, ball.z, aimSpotX, 0.65, landZ, quality === "PERFECT" ? 3.10 : 3.65, dur, quality === "PERFECT");
+                        setBanner(
+                            quality === "PERFECT" ? "CRUSHING SPIKE!!" : "SOLID ATTACK!",
+                            "Will the rival dig it up?",
+                            quality === "PERFECT" ? "#fbbf24" : "#60a5fa"
+                        );
+                    }
+                } else if (t >= 1) {
+                    player.y = 0;
+                    awardPoint("opp", "MISSED THE SWING!", "Press SPACE to jump, then press SPACE again at the peak to spike!");
+                }
+            }
+
+            // --- PHASE 9: PLAYER SPIKE FLYING OVER NET ---
+            else if (phase === "PLAYER_SPIKE_FLIGHT") {
+                phaseTimer += dt;
+                const t = phaseTimer / phaseDuration;
+                sampleArc(t);
+
+                player.y = Math.max(0, player.y - 3.5 * dt);
+                oppHitter.y = Math.max(0, oppHitter.y - 3.5 * dt);
+
+                oppHitter.x += (ball.endX - oppHitter.x) * Math.min(1, dt * 2.4);
+                oppHitter.z += (ball.endZ - oppHitter.z) * Math.min(1, dt * 2.4);
+
+                if (t >= 1) {
+                    let digChance = cfg.spikeDigChance;
+                    if (ball.spikeQuality === "PERFECT") digChance *= 0.42;
+                    else if (ball.spikeQuality === "FREEBALL") digChance = 0.95;
+
+                    if (Math.random() < digChance) {
+                        rally++;
+                        playTone(330, 0.08, "sine", 0.10);
+                        updateHUD();
+                        startOppOffense(ball.x, 1.0, ball.z);
+                    } else {
+                        kills++;
+                        spawnSparks(ball.x, 0.25, ball.z, "#4ade80", 24);
+                        awardPoint("player", "UNSTOPPABLE KILL!!", "Hammered straight to the hardwood!");
+                    }
+                }
+            }
+
+            // --- PHASE 10: BLOCK REBOUND SLAM ---
+            else if (phase === "BLOCK_REBOUND") {
+                phaseTimer += dt;
+                const t = phaseTimer / phaseDuration;
+                sampleArc(t);
+                player.y = Math.max(0, player.y - 3.0 * dt);
+                oppHitter.y = Math.max(0, oppHitter.y - 3.0 * dt);
+
+                if (t >= 1) {
+                    if (ball.reboundWinner === "player") {
+                        awardPoint("player", "MONSTER ROOF BLOCK!!", "Shut down at the net — +1 YOU!");
+                    } else {
+                        awardPoint("opp", "ROOFED BY OPPONENT!", "Hold ← or → during your jump to hit around the block!");
+                    }
+                }
+            }
+
+            // --- PHASE 11: POINT PAUSE ---
+            else if (phase === "POINT_PAUSE") {
+                phaseTimer += dt;
+                player.y = Math.max(0, player.y - 4.0 * dt);
+                oppHitter.y = Math.max(0, oppHitter.y - 4.0 * dt);
+                if (phaseTimer >= phaseDuration) {
+                    setupPoint(server);
+                }
+            }
+
+            spacePressedThisFrame = false;
+        }
+
+        function drawCourt() {
+            // Arena backdrop
+            const sky = ctx.createLinearGradient(0, 0, 0, H * 0.48);
+            sky.addColorStop(0, "#081426");
+            sky.addColorStop(1, "#132c52");
+            ctx.fillStyle = sky;
+            ctx.fillRect(0, 0, W, H);
+
+            // Arena upper wall
+            ctx.fillStyle = "#0e2240";
+            ctx.fillRect(0, H * 0.19, W, H * 0.28);
+
+            // Stadium overhead lights
+            for (let i = 0; i < 4; i++) {
+                const lx = 150 + i * 205;
+                ctx.fillStyle = "rgba(191, 219, 254, 0.85)";
+                ctx.fillRect(lx - 18, 18, 36, 6);
+                ctx.fillStyle = "rgba(96, 165, 250, 0.045)";
+                ctx.beginPath();
+                ctx.moveTo(lx - 18, 24);
+                ctx.lineTo(lx - 90, H * 0.55);
+                ctx.lineTo(lx + 90, H * 0.55);
+                ctx.lineTo(lx + 18, 24);
+                ctx.closePath();
+                ctx.fill();
+            }
+
+            ctx.fillStyle = "rgba(255, 255, 255, 0.09)";
+            ctx.font = "900 28px 'Trebuchet MS', sans-serif";
+            ctx.textAlign = "center";
+            ctx.fillText("SMITH FIELDHOUSE • COURT 1", W / 2, H * 0.26);
+
+            // Outer blue court apron (completely frames both baselines!)
+            const outBL = project(-HALF_W - 2.6, 0, -2.0);
+            const outBR = project(HALF_W + 2.6, 0, -2.0);
+            const outTR = project(HALF_W + 2.6, 0, COURT_LEN + 2.5);
+            const outTL = project(-HALF_W - 2.6, 0, COURT_LEN + 2.5);
+            ctx.fillStyle = "#0b3b75";
+            ctx.beginPath();
+            ctx.moveTo(outBL.x, outBL.y);
+            ctx.lineTo(outBR.x, outBR.y);
+            ctx.lineTo(outTR.x, outTR.y);
+            ctx.lineTo(outTL.x, outTL.y);
+            ctx.closePath();
+            ctx.fill();
+
+            // Main hardwood court
+            const bl = project(-HALF_W, 0, 0);
+            const br = project(HALF_W, 0, 0);
+            const tr = project(HALF_W, 0, COURT_LEN);
+            const tl = project(-HALF_W, 0, COURT_LEN);
+
+            const floorGrad = ctx.createLinearGradient(0, tl.y, 0, bl.y);
+            floorGrad.addColorStop(0, "#c68744");
+            floorGrad.addColorStop(0.55, "#e0a25c");
+            floorGrad.addColorStop(1, "#cc8e49");
+            ctx.fillStyle = floorGrad;
+            ctx.beginPath();
+            ctx.moveTo(bl.x, bl.y);
+            ctx.lineTo(br.x, br.y);
+            ctx.lineTo(tr.x, tr.y);
+            ctx.lineTo(tl.x, tl.y);
+            ctx.closePath();
+            ctx.fill();
+
+            // Hardwood plank lines
+            ctx.strokeStyle = "rgba(120, 65, 15, 0.14)";
+            ctx.lineWidth = 1;
+            for (let x = -3.6; x <= 3.7; x += 0.9) {
+                const p1 = project(x, 0, 0);
+                const p2 = project(x, 0, COURT_LEN);
+                ctx.beginPath();
+                ctx.moveTo(p1.x, p1.y);
+                ctx.lineTo(p2.x, p2.y);
+                ctx.stroke();
+            }
+
+            // White court boundary lines
+            ctx.strokeStyle = "#ffffff";
+            ctx.lineWidth = 3;
+            ctx.beginPath();
+            ctx.moveTo(bl.x, bl.y); ctx.lineTo(br.x, br.y);
+            ctx.lineTo(tr.x, tr.y); ctx.lineTo(tl.x, tl.y);
+            ctx.closePath();
+            ctx.stroke();
+
+            const drawLineZ = (z, width = 2.5) => {
+                const a = project(-HALF_W, 0, z);
+                const b = project(HALF_W, 0, z);
+                ctx.lineWidth = width;
+                ctx.beginPath();
+                ctx.moveTo(a.x, a.y);
+                ctx.lineTo(b.x, b.y);
+                ctx.stroke();
+            };
+            drawLineZ(NET_Z, 3);      // Center line (9m)
+            drawLineZ(6.0, 2.2);      // Your 3-meter attack line
+            drawLineZ(12.0, 2.0);     // Opponent 3-meter attack line
+        }
+
+        function drawFloorIndicators() {
+            // Landing Target Ring during RECEIVE (drawn right on the hardwood!)
+            if (phase === "BALL_TO_PLAYER_RECEIVE") {
+                const t = Math.min(1, phaseTimer / phaseDuration);
+                const spot = project(ball.endX, 0.01, ball.endZ);
+                const rx = spot.ppm * 1.45;
+                const ry = rx * 0.34;
+
+                // Bright outer ring
+                ctx.fillStyle = "rgba(251, 191, 36, 0.16)";
+                ctx.beginPath();
+                ctx.ellipse(spot.x, spot.y, rx, ry, 0, 0, Math.PI * 2);
+                ctx.fill();
+
+                ctx.strokeStyle = "#fbbf24";
+                ctx.lineWidth = 3.5;
+                ctx.beginPath();
+                ctx.ellipse(spot.x, spot.y, rx, ry, 0, 0, Math.PI * 2);
+                ctx.stroke();
+
+                // Shrinking timing ring showing when the ball lands
+                const shrink = Math.max(0.12, 1 - t);
+                ctx.strokeStyle = "#ffffff";
+                ctx.lineWidth = 2;
+                ctx.beginPath();
+                ctx.ellipse(spot.x, spot.y, rx * shrink, ry * shrink, 0, 0, Math.PI * 2);
+                ctx.stroke();
+
+                // Center bullseye dot
+                ctx.fillStyle = "#fbbf24";
+                ctx.beginPath();
+                ctx.ellipse(spot.x, spot.y, 5, 2.5, 0, 0, Math.PI * 2);
+                ctx.fill();
+            }
+
+            // Aim target on opponent's floor during SET & SPIKE
+            if (phase === "SET_TO_PLAYER" || phase === "PLAYER_JUMP_SPIKE") {
+                const aimSpotX = Math.max(-3.8, Math.min(3.8, attackLaneX + attackAim * 3.6));
+                const aimPt = project(aimSpotX, 0.02, 14.5);
+                const rx = aimPt.ppm * 1.1;
+                const ry = rx * 0.34;
+                ctx.strokeStyle = "#4ade80";
+                ctx.lineWidth = 3;
+                ctx.setLineDash([6, 4]);
+                ctx.beginPath();
+                ctx.ellipse(aimPt.x, aimPt.y, rx, ry, 0, 0, Math.PI * 2);
+                ctx.stroke();
+                ctx.setLineDash([]);
+            }
+        }
+
+        function drawNet() {
+            const pLBot = project(-HALF_W - 0.35, 0, NET_Z);
+            const pRBot = project(HALF_W + 0.35, 0, NET_Z);
+            const pLTop = project(-HALF_W - 0.35, NET_TOP, NET_Z);
+            const pRTop = project(HALF_W + 0.35, NET_TOP, NET_Z);
+            const pLMid = project(-HALF_W - 0.35, NET_BOTTOM, NET_Z);
+            const pRMid = project(HALF_W + 0.35, NET_BOTTOM, NET_Z);
+
+            // Poles
+            ctx.strokeStyle = "#94a3b8";
+            ctx.lineWidth = 5;
+            ctx.beginPath();
+            ctx.moveTo(pLBot.x, pLBot.y); ctx.lineTo(pLTop.x, pLTop.y);
+            ctx.moveTo(pRBot.x, pRBot.y); ctx.lineTo(pRTop.x, pRTop.y);
+            ctx.stroke();
+
+            // Semi-transparent net band (1.0m tall: 1.43m to 2.43m)
+            ctx.fillStyle = "rgba(15, 23, 42, 0.24)";
+            ctx.beginPath();
+            ctx.moveTo(pLMid.x, pLMid.y);
+            ctx.lineTo(pRMid.x, pRMid.y);
+            ctx.lineTo(pRTop.x, pRTop.y);
+            ctx.lineTo(pLTop.x, pLTop.y);
+            ctx.closePath();
+            ctx.fill();
+
+            // Fine net mesh
+            ctx.strokeStyle = "rgba(255, 255, 255, 0.24)";
+            ctx.lineWidth = 1;
+            for (let i = 1; i < 18; i++) {
+                const x = -HALF_W + (i / 18) * (HALF_W * 2);
+                const b = project(x, NET_BOTTOM, NET_Z);
+                const t = project(x, NET_TOP, NET_Z);
+                ctx.beginPath();
+                ctx.moveTo(b.x, b.y); ctx.lineTo(t.x, t.y);
+                ctx.stroke();
+            }
+            for (let y = NET_BOTTOM + 0.25; y < NET_TOP; y += 0.25) {
+                const l = project(-HALF_W - 0.3, y, NET_Z);
+                const r = project(HALF_W + 0.3, y, NET_Z);
+                ctx.beginPath();
+                ctx.moveTo(l.x, l.y); ctx.lineTo(r.x, r.y);
+                ctx.stroke();
+            }
+
+            // Crisp white top & bottom tape
+            ctx.strokeStyle = "#ffffff";
+            ctx.lineWidth = 4;
+            ctx.beginPath();
+            ctx.moveTo(pLTop.x, pLTop.y); ctx.lineTo(pRTop.x, pRTop.y);
+            ctx.stroke();
+
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.moveTo(pLMid.x, pLMid.y); ctx.lineTo(pRMid.x, pRMid.y);
+            ctx.stroke();
+
+            // Sideline antennas
+            const antL1 = project(-HALF_W, NET_TOP, NET_Z);
+            const antL2 = project(-HALF_W, NET_TOP + 0.65, NET_Z);
+            const antR1 = project(HALF_W, NET_TOP, NET_Z);
+            const antR2 = project(HALF_W, NET_TOP + 0.65, NET_Z);
+            ctx.strokeStyle = "#ef4444";
+            ctx.lineWidth = 2.5;
+            ctx.beginPath();
+            ctx.moveTo(antL1.x, antL1.y); ctx.lineTo(antL2.x, antL2.y);
+            ctx.moveTo(antR1.x, antR1.y); ctx.lineTo(antR2.x, antR2.y);
+            ctx.stroke();
+        }
+
+        // Drawn strictly in real meters (1.90m tall athlete, realistic limbs & reach)
+        function drawAthlete(actor, jerseyColor, shortsColor, isFacingAway) {
+            const ground = project(actor.x, 0, actor.z);
+            const feet = project(actor.x, actor.y, actor.z);
+            const m = feet.ppm; // pixels per meter at this depth
+
+            // Floor shadow directly below player
+            const shadowScale = Math.max(0.55, 1 - actor.y * 0.35);
+            ctx.fillStyle = "rgba(0, 0, 0, 0.30)";
+            ctx.beginPath();
+            ctx.ellipse(ground.x, ground.y, 0.42 * m * shadowScale, 0.14 * m * shadowScale, 0, 0, Math.PI * 2);
+            ctx.fill();
+
+            const x = feet.x;
+            const y = feet.y;
+
+            // Legs (0.0m -> 0.86m)
+            ctx.strokeStyle = "#f1c29b";
+            ctx.lineWidth = Math.max(3, 0.13 * m);
+            ctx.lineCap = "round";
+            ctx.beginPath();
+            ctx.moveTo(x - 0.14 * m, y - 0.82 * m); ctx.lineTo(x - 0.17 * m, y - 0.08 * m);
+            ctx.moveTo(x + 0.14 * m, y - 0.82 * m); ctx.lineTo(x + 0.17 * m, y - 0.08 * m);
+            ctx.stroke();
+
+            // Shoes
+            ctx.fillStyle = "#ffffff";
+            ctx.fillRect(x - 0.25 * m, y - 0.10 * m, 0.18 * m, 0.10 * m);
+            ctx.fillRect(x + 0.07 * m, y - 0.10 * m, 0.18 * m, 0.10 * m);
+
+            // Shorts (0.68m -> 1.02m)
+            ctx.fillStyle = shortsColor;
+            ctx.beginPath();
+            ctx.roundRect(x - 0.27 * m, y - 1.02 * m, 0.54 * m, 0.34 * m, 0.08 * m);
+            ctx.fill();
+
+            // Jersey torso (0.94m -> 1.54m)
+            ctx.fillStyle = jerseyColor;
+            ctx.beginPath();
+            ctx.roundRect(x - 0.30 * m, y - 1.54 * m, 0.60 * m, 0.62 * m, 0.12 * m);
+            ctx.fill();
+
+            // Arms (realistic reach up to ~2.38m when blocking/spiking)
+            ctx.strokeStyle = "#f1c29b";
+            ctx.lineWidth = Math.max(2.5, 0.11 * m);
+            ctx.beginPath();
+            if (actor.pose === "block" || actor.pose === "set") {
+                ctx.moveTo(x - 0.28 * m, y - 1.46 * m); ctx.lineTo(x - 0.20 * m, y - 2.36 * m);
+                ctx.moveTo(x + 0.28 * m, y - 1.46 * m); ctx.lineTo(x + 0.20 * m, y - 2.36 * m);
+            } else if (actor.pose === "spike") {
+                ctx.moveTo(x - 0.28 * m, y - 1.46 * m); ctx.lineTo(x - 0.42 * m, y - 1.15 * m);
+                ctx.moveTo(x + 0.28 * m, y - 1.46 * m); ctx.lineTo(x + 0.34 * m, y - 2.34 * m);
+            } else if (actor.pose === "pass") {
+                ctx.moveTo(x - 0.28 * m, y - 1.44 * m); ctx.lineTo(x - 0.06 * m, y - 1.04 * m);
+                ctx.moveTo(x + 0.28 * m, y - 1.44 * m); ctx.lineTo(x + 0.06 * m, y - 1.04 * m);
+            } else {
+                ctx.moveTo(x - 0.28 * m, y - 1.44 * m); ctx.lineTo(x - 0.42 * m, y - 1.04 * m);
+                ctx.moveTo(x + 0.28 * m, y - 1.44 * m); ctx.lineTo(x + 0.42 * m, y - 1.04 * m);
+            }
+            ctx.stroke();
+
+            // Head (center at 1.74m, top at 1.90m)
+            ctx.fillStyle = "#f1c29b";
+            ctx.beginPath();
+            ctx.arc(x, y - 1.74 * m, 0.17 * m, 0, Math.PI * 2);
+            ctx.fill();
+
+            ctx.fillStyle = "#1e293b";
+            ctx.beginPath();
+            if (isFacingAway) {
+                ctx.arc(x, y - 1.76 * m, 0.17 * m, Math.PI * 0.85, Math.PI * 2.15);
+            } else {
+                ctx.arc(x, y - 1.80 * m, 0.16 * m, Math.PI, Math.PI * 2);
+            }
+            ctx.fill();
+
+            // Jersey number
+            ctx.fillStyle = "#ffffff";
+            ctx.font = `900 ${Math.max(9, Math.round(0.28 * m))}px 'Trebuchet MS', sans-serif`;
+            ctx.textAlign = "center";
+            ctx.fillText(actor.number, x, y - 1.14 * m);
+        }
+
+        function drawBall() {
+            const ground = project(ball.x, 0, ball.z);
+            const pos = project(ball.x, ball.y, ball.z);
+            const r = Math.max(6, pos.ppm * 0.21);
+
+            // Ground shadow
+            const shScale = Math.max(0.35, 1 - ball.y * 0.12);
+            ctx.fillStyle = "rgba(0, 0, 0, 0.34)";
+            ctx.beginPath();
+            ctx.ellipse(ground.x, ground.y, r * 1.15 * shScale, r * 0.40 * shScale, 0, 0, Math.PI * 2);
+            ctx.fill();
+
+            ctx.save();
+            ctx.translate(pos.x, pos.y);
+            ctx.rotate(ball.rot);
+
+            ctx.fillStyle = ball.isSpiked ? "#fef08a" : "#ffffff";
+            ctx.beginPath();
+            ctx.arc(0, 0, r, 0, Math.PI * 2);
+            ctx.fill();
+
+            ctx.strokeStyle = ball.isSpiked ? "#f59e0b" : "#0062b8";
+            ctx.lineWidth = Math.max(1.6, r * 0.16);
+            ctx.beginPath();
+            ctx.arc(0, 0, r - 1, 0, Math.PI * 2);
+            ctx.stroke();
+
+            ctx.beginPath();
+            ctx.arc(-r * 0.35, 0, r * 0.72, -0.9, 0.9);
+            ctx.stroke();
+
+            ctx.beginPath();
+            ctx.arc(r * 0.35, 0, r * 0.72, Math.PI - 0.9, Math.PI + 0.9);
+            ctx.stroke();
+
+            ctx.restore();
+        }
+
+        function drawAerialGuides() {
+            // Serve Power Meter
+            if (phase === "PLAYER_SERVE") {
+                const bx = W / 2 - 140;
+                const by = H - 46;
+                const bw = 280;
+                const bh = 18;
+
+                ctx.fillStyle = "rgba(15, 23, 42, 0.86)";
+                ctx.beginPath();
+                ctx.roundRect(bx - 6, by - 6, bw + 12, bh + 12, 8);
+                ctx.fill();
+
+                ctx.fillStyle = "#334155";
+                ctx.fillRect(bx, by, bw, bh);
+
+                ctx.fillStyle = "#22c55e";
+                ctx.fillRect(bx + bw * 0.24, by, bw * 0.52, bh);
+                ctx.fillStyle = "#fbbf24";
+                ctx.fillRect(bx + bw * 0.41, by, bw * 0.18, bh);
+
+                const cx = bx + serveMeter * bw;
+                ctx.fillStyle = "#ffffff";
+                ctx.fillRect(cx - 3, by - 4, 6, bh + 8);
+            }
+
+            // Jump & Spike Timing Ring
+            if (phase === "SET_TO_PLAYER" || phase === "PLAYER_JUMP_SPIKE") {
+                const bp = project(ball.x, ball.y, ball.z);
+                const t = phaseTimer / phaseDuration;
+                if (phase === "SET_TO_PLAYER") {
+                    const ringR = Math.max(15, (1.05 - t) * 78);
+                    ctx.strokeStyle = t > 0.55 ? "#4ade80" : "#fbbf24";
+                    ctx.lineWidth = 4;
+                    ctx.beginPath();
+                    ctx.arc(bp.x, bp.y, ringR, 0, Math.PI * 2);
+                    ctx.stroke();
+                } else {
+                    const dist = Math.abs(t - 0.46);
+                    const ringR = Math.max(13, (0.9 - t) * 68);
+                    ctx.strokeStyle = dist < 0.15 ? "#fbbf24" : "#4ade80";
+                    ctx.lineWidth = 5;
+                    ctx.beginPath();
+                    ctx.arc(bp.x, bp.y, ringR, 0, Math.PI * 2);
+                    ctx.stroke();
+                }
+            }
+
+            // Opponent Attack Block Timing Ring
+            if (phase === "OPP_SET_BLOCK") {
+                const t = phaseTimer / phaseDuration;
+                const netSpot = project(oppAttackLaneX, 2.95, NET_Z);
+                const ringR = Math.max(14, (1 - t) * 74);
+                ctx.strokeStyle = t > 0.65 ? "#fbbf24" : "#fb7185";
+                ctx.lineWidth = 4;
+                ctx.beginPath();
+                ctx.arc(netSpot.x, netSpot.y, ringR, 0, Math.PI * 2);
+                ctx.stroke();
+            }
+        }
+
+        function draw() {
+            ctx.save();
+            if (shakeTime > 0) {
+                const mag = shakeTime * 26;
+                ctx.translate((Math.random() - 0.5) * mag, (Math.random() - 0.5) * mag);
+            }
+
+            drawCourt();
+            drawFloorIndicators();
+
+            // Far-side athletes (sorted farthest first)
+            const farPlayers = [
+                { actor: oppSetter, jersey: "#9f1239", shorts: "#1e293b" },
+                { actor: oppHitter, jersey: "#e11d48", shorts: "#1e293b" }
+            ].sort((a, b) => b.actor.z - a.actor.z);
+            farPlayers.forEach(p => drawAthlete(p.actor, p.jersey, p.shorts, false));
+
+            if (ball.z >= NET_Z) drawBall();
+
+            drawNet();
+
+            // Near-side athletes (sorted farthest first so depth overlap looks natural)
+            const nearPlayers = [
+                { actor: teammate, jersey: "#1d4ed8", shorts: "#0f172a" },
+                { actor: player, jersey: "#0062b8", shorts: "#002e5d" }
+            ].sort((a, b) => b.actor.z - a.actor.z);
+            nearPlayers.forEach(p => drawAthlete(p.actor, p.jersey, p.shorts, true));
+
+            if (ball.z < NET_Z) drawBall();
+
+            drawAerialGuides();
+
+            particles.forEach(p => {
+                ctx.globalAlpha = Math.max(0, p.life / p.maxLife);
+                ctx.fillStyle = p.color;
+                ctx.beginPath();
+                ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+                ctx.fill();
+            });
+            ctx.globalAlpha = 1;
+
+            if (bannerText && phase !== "MENU" && phase !== "GAMEOVER") {
+                ctx.fillStyle = "rgba(8, 20, 38, 0.74)";
+                ctx.beginPath();
+                ctx.roundRect(W / 2 - 270, 12, 540, 54, 10);
+                ctx.fill();
+
+                ctx.fillStyle = bannerColor;
+                ctx.font = "900 19px 'Trebuchet MS', sans-serif";
+                ctx.textAlign = "center";
+                ctx.fillText(bannerText, W / 2, 36);
+
+                if (bannerSub) {
+                    ctx.fillStyle = "#e2e8f0";
+                    ctx.font = "600 13px 'Segoe UI', sans-serif";
+                    ctx.fillText(bannerSub, W / 2, 55);
+                }
+            }
+
+            ctx.restore();
+        }
+
+        let lastTime = performance.now();
+        function loop(now) {
+            const dt = Math.min(0.033, (now - lastTime) / 1000);
+            lastTime = now;
+            update(dt);
+            draw();
+            requestAnimationFrame(loop);
+        }
+
+        window.addEventListener("keydown", e => {
+            if (["Space", "ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight"].includes(e.code)) {
+                e.preventDefault();
+            }
+            if (e.code === "Space" && !keys["Space"]) {
+                spacePressedThisFrame = true;
+            }
+            keys[e.code] = true;
+        });
+
+        window.addEventListener("keyup", e => {
+            keys[e.code] = false;
+        });
+
+        startBtn.addEventListener("click", startNewMatch);
+        resetBtn.addEventListener("click", startNewMatch);
+
+        soundBtn.addEventListener("click", () => {
+            soundEnabled = !soundEnabled;
+            soundBtn.textContent = soundEnabled ? "Sound: ON" : "Sound: OFF";
+        });
+
+        modeBtns.forEach(btn => {
+            btn.addEventListener("click", () => {
+                modeBtns.forEach(b => b.classList.remove("active"));
+                btn.classList.add("active");
+                difficulty = btn.dataset.mode;
+                if (phase !== "MENU") startNewMatch();
+            });
+        });
+
+        requestAnimationFrame(loop);
+    </script>
+</body>
+</html>

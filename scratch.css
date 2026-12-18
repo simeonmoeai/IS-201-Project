@@ -1,0 +1,277 @@
+/* Custom From-Scratch Stylesheet (Clean Modern BYU Royal & Navy) */
+
+* {
+    box-sizing: border-box;
+}
+
+html {
+    scroll-behavior: smooth;
+}
+
+body {
+    margin: 0;
+    background-color: #eef3f8; /* Custom clean slate-blue background */
+    color: #1e293b;            /* Font color */
+    font-family: "Segoe UI", -apple-system, BlinkMacSystemFont, Arial, sans-serif; /* Font family */
+    line-height: 1.65;
+}
+
+/* Positioned Div 1: Sticky Navigation Bar */
+.top-nav {
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    background-color: #002e5d; /* BYU Navy */
+    color: #ffffff;
+    padding: 15px 32px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    box-shadow: 0 3px 12px rgba(0, 46, 93, 0.18);
+}
+
+.nav-brand {
+    font-family: "Trebuchet MS", "Segoe UI", sans-serif;
+    font-size: 18px;
+    font-weight: 800;
+    letter-spacing: 1.2px;
+    color: #ffffff;
+}
+
+.nav-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.nav-links a {
+    color: #e2e8f0;
+    text-decoration: none;
+    font-size: 14px;
+    font-weight: 600;
+    padding: 7px 12px;
+    border-radius: 6px;
+}
+
+.nav-links a:hover {
+    background-color: #0062b8; /* BYU Royal */
+    color: #ffffff;
+}
+
+/* Positioned Div 2: Hero Banner */
+.hero-banner {
+    position: relative;
+    background: linear-gradient(135deg, #002e5d 0%, #0062b8 100%);
+    color: #ffffff;
+    text-align: center;
+    padding: 72px 24px 56px 24px;
+}
+
+.hero-tag {
+    position: absolute;
+    top: 18px;
+    right: 28px;
+    background-color: rgba(255, 255, 255, 0.16);
+    color: #ffffff;
+    border: 1px solid rgba(255, 255, 255, 0.35);
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.8px;
+    text-transform: uppercase;
+    padding: 5px 14px;
+    border-radius: 999px;
+}
+
+.hero-banner h1 {
+    font-family: "Trebuchet MS", "Segoe UI", sans-serif;
+    font-size: 42px;
+    margin: 0 0 12px 0;
+    color: #ffffff;
+    letter-spacing: -0.5px;
+}
+
+.hero-subtitle {
+    max-width: 650px;
+    margin: 0 auto;
+    font-size: 17px;
+    color: #dbeafe;
+}
+
+/* Positioned Div 3: Main Content Wrapper */
+.main-container {
+    position: relative;
+    max-width: 920px;
+    margin: -26px auto 48px auto;
+    padding: 0 20px;
+}
+
+.content-card {
+    background-color: #ffffff;
+    border: 1px solid #dbe4ee;
+    border-radius: 12px;
+    padding: 32px;
+    margin-bottom: 26px;
+    box-shadow: 0 6px 20px rgba(0, 46, 93, 0.06);
+    scroll-margin-top: 82px;
+}
+
+.image-card {
+    padding: 20px;
+}
+
+.hero-photo {
+    width: 100%;
+    max-height: 460px;
+    object-fit: cover;
+    border-radius: 8px;
+    display: block;
+}
+
+.caption {
+    margin: 14px 0 0 0;
+    font-size: 14px;
+    color: #475569;
+    text-align: center;
+}
+
+.content-card h2 {
+    font-family: "Trebuchet MS", "Segoe UI", sans-serif;
+    color: #002e5d;
+    font-size: 26px;
+    margin: 0 0 10px 0;
+    padding-bottom: 8px;
+    border-bottom: 3px solid #0062b8;
+    display: inline-block;
+}
+
+.section-intro {
+    color: #475569;
+    margin-top: 6px;
+    margin-bottom: 18px;
+}
+
+/* Nested Ordered & Unordered List Styling */
+.position-list {
+    padding-left: 22px;
+    margin: 0;
+}
+
+.position-list > li {
+    margin-bottom: 20px;
+    color: #002e5d;
+    font-size: 17px;
+}
+
+.position-list ul {
+    margin-top: 8px;
+    padding-left: 22px;
+    color: #334155;
+    font-size: 15px;
+}
+
+.position-list ul li {
+    margin-bottom: 6px;
+}
+
+/* Responsive 16:9 YouTube Container */
+.video-frame {
+    position: relative;
+    width: 100%;
+    padding-bottom: 56.25%;
+    height: 0;
+    overflow: hidden;
+    border-radius: 8px;
+    background-color: #0f172a;
+}
+
+.video-frame iframe {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+}
+
+/* Live Interactive Tableau Container */
+.tableau-box {
+    width: 100%;
+    min-height: 640px;
+    overflow-x: auto;
+}
+
+tableau-viz {
+    width: 100%;
+    height: 680px;
+}
+
+/* Web App Callout Box */
+.app-callout {
+    background: linear-gradient(135deg, #002e5d 0%, #004b93 100%);
+    color: #ffffff;
+    border-radius: 12px;
+    padding: 36px 28px;
+    text-align: center;
+    box-shadow: 0 8px 24px rgba(0, 46, 93, 0.14);
+}
+
+.app-callout h2 {
+    font-family: "Trebuchet MS", "Segoe UI", sans-serif;
+    color: #ffffff;
+    margin: 0 0 8px 0;
+    font-size: 26px;
+}
+
+.app-callout p {
+    color: #dbeafe;
+    margin: 0 0 20px 0;
+}
+
+.primary-btn {
+    display: inline-block;
+    background-color: #ffffff;
+    color: #002e5d;
+    text-decoration: none;
+    font-weight: 700;
+    padding: 12px 26px;
+    border-radius: 8px;
+}
+
+.primary-btn:hover {
+    background-color: #dbeafe;
+}
+
+.back-to-top {
+    margin: 22px 0 0 0 !important;
+}
+
+.back-to-top a {
+    color: #cbd5e1;
+    text-decoration: none;
+    font-size: 14px;
+}
+
+.back-to-top a:hover {
+    color: #ffffff;
+    text-decoration: underline;
+}
+
+/* Footer */
+.site-footer {
+    background-color: #002e5d;
+    color: #cbd5e1;
+    text-align: center;
+    padding: 22px 16px;
+    font-size: 14px;
+}
+
+.site-footer a {
+    color: #ffffff;
+    text-decoration: none;
+    font-weight: 600;
+}
+
+.site-footer a:hover {
+    text-decoration: underline;
+}
