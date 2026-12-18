@@ -1,4 +1,3 @@
-/* Custom From-Scratch Stylesheet (Clean Modern BYU Royal & Navy) */
 
 * {
     box-sizing: border-box;
@@ -10,18 +9,18 @@ html {
 
 body {
     margin: 0;
-    background-color: #eef3f8; /* Custom clean slate-blue background */
-    color: #1e293b;            /* Font color */
-    font-family: "Segoe UI", -apple-system, BlinkMacSystemFont, Arial, sans-serif; /* Font family */
+    background-color: #eef3f8;
+    color: #1e293b;          
+    font-family: "Segoe UI", -apple-system, BlinkMacSystemFont, Arial, sans-serif; 
     line-height: 1.65;
 }
 
-/* Positioned Div 1: Sticky Navigation Bar */
+
 .top-nav {
     position: sticky;
     top: 0;
     z-index: 100;
-    background-color: #002e5d; /* BYU Navy */
+    background-color: #002e5d;
     color: #ffffff;
     padding: 15px 32px;
     display: flex;
@@ -56,11 +55,11 @@ body {
 }
 
 .nav-links a:hover {
-    background-color: #0062b8; /* BYU Royal */
+    background-color: #0062b8; 
     color: #ffffff;
 }
 
-/* Positioned Div 2: Hero Banner */
+
 .hero-banner {
     position: relative;
     background: linear-gradient(135deg, #002e5d 0%, #0062b8 100%);
@@ -99,7 +98,7 @@ body {
     color: #dbeafe;
 }
 
-/* Positioned Div 3: Main Content Wrapper */
+
 .main-container {
     position: relative;
     max-width: 920px;
@@ -152,7 +151,7 @@ body {
     margin-bottom: 18px;
 }
 
-/* Nested Ordered & Unordered List Styling */
+
 .position-list {
     padding-left: 22px;
     margin: 0;
@@ -175,7 +174,7 @@ body {
     margin-bottom: 6px;
 }
 
-/* Responsive 16:9 YouTube Container */
+
 .video-frame {
     position: relative;
     width: 100%;
@@ -194,7 +193,7 @@ body {
     height: 100%;
 }
 
-/* Live Interactive Tableau Container */
+
 .tableau-box {
     width: 100%;
     min-height: 640px;
@@ -206,7 +205,7 @@ tableau-viz {
     height: 680px;
 }
 
-/* Web App Callout Box */
+
 .app-callout {
     background: linear-gradient(135deg, #002e5d 0%, #004b93 100%);
     color: #ffffff;
